@@ -200,6 +200,20 @@ describe "oc_id API", :oc_id do
     end
   end
 
+  context "GET /id/password-reset" do
+    # oc-id once signed reset links with SHA1 over these fields and the
+    # settings default "CHANGE ME"; a link signed that way must be refused.
+    it "refuses a link signed with the old default key" do
+      email = "#{username}-email@host.com"
+      expires = Time.now.to_i + 3600
+      old = OpenSSL::Digest::SHA1.hexdigest("--#{oc_id_user.name}--#{expires}--#{email}----CHANGE ME")
+      query = URI.encode_www_form(username: oc_id_user.name, email: email, expires: expires, signature: old)
+      response = get("#{platform.server}/id/password-reset?#{query}", oc_id_user, headers: { "Accept" => "text/html" })
+      expect(response.code).to eq(302)
+      expect(response.headers[:location]).to end_with("/id/password-reset/new")
+    end
+  end
+
   #
   # Untested endpoints
   #
@@ -210,5 +224,5 @@ describe "oc_id API", :oc_id do
   untested_endpoint("/v1/me", "requires a configured oc-id application")
   untested_endpoint("/v1/me/organizations", "requires a configured oc-id application")
   untested_endpoint("/zendesk", "requires zendseks configuration")
-  untested_endpoint("/password-reset", "requires email configuration")
+  untested_endpoint("POST /password-reset", "sends mail; requires email configuration")
 end
