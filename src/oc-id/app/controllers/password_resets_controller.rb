@@ -92,7 +92,8 @@ class PasswordResetsController < ApplicationController
       params[:username],
       params[:email],
       params[:expires],
-      Rails.application.secret_key_base
+      Rails.application.secret_key_base,
+      purpose: :password_reset
     ).valid_for?(params[:signature])
   end
 end

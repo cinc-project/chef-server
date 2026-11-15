@@ -2,6 +2,29 @@ require 'spec_helper'
 require 'timecop'
 
 describe PasswordResetsController do
+  describe 'a link from the password-reset mail' do
+    let(:user) { User.new(username: 'jimmy', first_name: 'Jimmy', email: 'jim@federation-captains.org') }
+    let(:link_params) do
+      body = PasswordResetMailer.password_reset(user).body.decoded
+      query = URI.parse(body[%r{https?://\S+}]).query
+      Rack::Utils.parse_query(query).symbolize_keys
+    end
+
+    it 'is accepted by #show' do
+      get :show, params: link_params
+      expect(response).to have_http_status(:success)
+      expect(flash[:alert]).to be_nil
+    end
+
+    it 'is accepted by #update' do
+      allow(User).to receive(:find).with('jimmy').and_return(user)
+      allow(user).to receive(:update_attributes)
+      put :update, params: link_params.merge(password: 'a new password')
+      expect(user).to have_received(:update_attributes).with('password' => 'a new password')
+      expect(response).to redirect_to(signin_path)
+    end
+  end
+
   describe 'GET #new' do
     before { get :new }
 
@@ -135,7 +158,7 @@ describe PasswordResetsController do
       let!(:name) { 'jimmy' }
       let!(:email) { 'jim@federation-captains.org' }
       let!(:expires) { 1.day.from_now.to_i }
-      let!(:signature) { Signature.new(name, email, expires, Rails.application.secret_key_base) }
+      let!(:signature) { Signature.new(name, email, expires, Rails.application.secret_key_base, purpose: :password_reset) }
 
       it 'succeeds when given a valid signature' do
         get :show, params: { expires: expires, signature: signature, username: name, email: email }
@@ -174,7 +197,7 @@ describe PasswordResetsController do
         end
 
         it 'refuses a link signed with the old default key' do
-          old = Signature.new(name, email, expires, 'CHANGE ME')
+          old = Signature.new(name, email, expires, 'CHANGE ME', purpose: :password_reset)
           get :show, params: { expires: expires, signature: old, username: name, email: email }
           expect(response).to redirect_to(action: 'new')
           expect(flash[:alert]).to match /invalid signature/
@@ -220,13 +243,13 @@ describe PasswordResetsController do
       let(:name) { 'jimmy' }
       let(:email) { 'jim@federation-captains.org' }
       let(:expires) { 1.day.from_now.to_i }
-      let(:signature) { Signature.new(name, email, expires, Rails.application.secret_key_base) }
+      let(:signature) { Signature.new(name, email, expires, Rails.application.secret_key_base, purpose: :password_reset) }
 
       Timecop.freeze(Time.utc(2015, 2, 19, 12, 12, 12)) do
         let!(:expires) { 1.day.from_now.to_i }
 
         describe 'link signed with the old default key' do
-          let(:old) { Signature.new(name, email, expires, 'CHANGE ME') }
+          let(:old) { Signature.new(name, email, expires, 'CHANGE ME', purpose: :password_reset) }
 
           before do
             allow(User).to receive(:find)

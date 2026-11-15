@@ -118,6 +118,7 @@ class ProfilesController < ApplicationController
       params[:expires],
       Rails.application.secret_key_base,
       decode_user_params[:email],
+      purpose: :email_change
     ).valid_for?(params[:signature])
   end
   

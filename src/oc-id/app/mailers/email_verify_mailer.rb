@@ -22,7 +22,8 @@ class EmailVerifyMailer < ActionMailer::Base
       @user.email,
       @expires,
       Rails.application.secret_key_base,
-      email
+      email,
+      purpose: :email_change
     )
     mail from: Settings.email_from_address,
          subject: "Verify Your Chef Email",

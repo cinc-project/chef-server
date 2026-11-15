@@ -11,7 +11,7 @@ describe EmailVerifyMailer, :type => :mailer do
     let(:email) { 'user@something.com' }
 
     let(:expiration) { 1.day.from_now.to_i }
-    let(:signature) { Signature.new(user.username, user.email, expiration, Rails.application.secret_key_base, email) }
+    let(:signature) { Signature.new(user.username, user.email, expiration, Rails.application.secret_key_base, email, purpose: :email_change) }
     subject(:mail) { EmailVerifyMailer.email_verify(user, email) }
 
     before do
