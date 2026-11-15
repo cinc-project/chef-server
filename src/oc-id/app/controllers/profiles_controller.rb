@@ -116,7 +116,7 @@ class ProfilesController < ApplicationController
       @user.username,
       @user.email,
       params[:expires],
-      Settings.secret_key_base,
+      Rails.application.secret_key_base,
       decode_user_params[:email],
     ).valid_for?(params[:signature])
   end

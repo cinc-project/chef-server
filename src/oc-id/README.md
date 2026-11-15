@@ -106,8 +106,10 @@ The specs in spec/requests require a running and configured Chef server.
 
 To run in production you'll need to:
 
-* Configure your app settings in config/settings/production.yml (don't forget the
-`secret_key_base`)
+* Configure your app settings in config/settings/production.yml
+* Set `config.secret_key_base` to a long random secret (Cinc Server's cookbook
+does this from the server's secrets); it signs sessions and the password-reset
+and email-change links
 * Configure your database under `production` in config/database.yml
 
 To set everything up:

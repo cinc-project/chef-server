@@ -90,7 +90,7 @@ describe ProfilesController do
 
  describe 'GET #change_email' do
    let(:new_email) { 'new-email@somewhere.org' }
-   let(:signature) { Signature.new(username, email, expires, Settings.secret_key_base, new_email) }
+   let(:signature) { Signature.new(username, email, expires, Rails.application.secret_key_base, new_email) }
    let(:expires) { 1.day.from_now.to_i }
 
    describe 'when logged in as user' do
@@ -131,6 +131,14 @@ describe ProfilesController do
          expect(flash[:alert]).to match /invalid signature/
        end
        
+       it 'refuses a link signed with the old default key' do
+         old = Signature.new(username, email, expires, 'CHANGE ME', new_email)
+         get :change_email, params: { user:  Base64.urlsafe_encode64({ username: username, email: new_email }.to_json), expires: expires, signature: old }
+         expect(response).to render_template('show')
+         expect(flash[:alert]).to match /invalid signature/
+         expect(logged_in_user.email).not_to eql(new_email)
+       end
+
        describe 'invalid signature - when new email specified for verification is same as previous email' do
          let(:old_email) { logged_in_user.email }
          it 'should reject the link if email specified for verification is match with previous email' do
@@ -154,7 +162,7 @@ describe ProfilesController do
 
      describe 'link with stale email' do
        let(:old_email) { 'myfirstemail@email.org' }
-       let(:signature) { Signature.new(username, old_email, expires, Settings.secret_key_base, new_email) }
+       let(:signature) { Signature.new(username, old_email, expires, Rails.application.secret_key_base, new_email) }
 
        it 'rejects the link' do
          get :change_email, params: { user:  Base64.urlsafe_encode64({ username: username, email: new_email }.to_json), expires: expires, signature: signature }
@@ -219,7 +227,7 @@ describe ProfilesController do
      end
 
      describe 'link with stale email' do
-       let(:signature) { Signature.new(username, 'myfirstemail@email.org', expires, Settings.secret_key_base, new_email) }
+       let(:signature) { Signature.new(username, 'myfirstemail@email.org', expires, Rails.application.secret_key_base, new_email) }
 
        it 'rejects the link' do
          get :change_email, params: { user:  Base64.urlsafe_encode64({ username: username, email: new_email }.to_json), expires: expires, signature: signature }
@@ -246,7 +254,7 @@ describe ProfilesController do
      let(:logged_in_user) { user2 }
 
      describe 'link with stale email' do
-       let(:signature) { Signature.new(username, user2.email, expires, Settings.secret_key_base, new_email) }
+       let(:signature) { Signature.new(username, user2.email, expires, Rails.application.secret_key_base, new_email) }
 
        it 'rejects the link' do
          get :change_email, params: { user:  Base64.urlsafe_encode64({ username: username, email: new_email }.to_json), expires: expires, signature: signature }

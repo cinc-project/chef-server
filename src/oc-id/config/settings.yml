@@ -6,7 +6,6 @@ doorkeeper:
     - rainbowdash
 email_from_address: 'Cinc Server <donotreply@example.com>'
 protocol: https
-secret_key_base: CHANGE ME
 zendesk:
   # Set both this and zendesk.shared_secret to enable Zendesk SSO. It was
   # 'getchef', which is not a support portal this project has.

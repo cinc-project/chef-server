@@ -135,7 +135,7 @@ describe PasswordResetsController do
       let!(:name) { 'jimmy' }
       let!(:email) { 'jim@federation-captains.org' }
       let!(:expires) { 1.day.from_now.to_i }
-      let!(:signature) { Signature.new(name, email, expires, Settings.secret_key_base) }
+      let!(:signature) { Signature.new(name, email, expires, Rails.application.secret_key_base) }
 
       it 'succeeds when given a valid signature' do
         get :show, params: { expires: expires, signature: signature, username: name, email: email }
@@ -169,6 +169,13 @@ describe PasswordResetsController do
 
         it 'requires a valid signature' do
           get :show, params: { expires: expires, signature: 'haha', username: name, email: email }
+          expect(response).to redirect_to(action: 'new')
+          expect(flash[:alert]).to match /invalid signature/
+        end
+
+        it 'refuses a link signed with the old default key' do
+          old = Signature.new(name, email, expires, 'CHANGE ME')
+          get :show, params: { expires: expires, signature: old, username: name, email: email }
           expect(response).to redirect_to(action: 'new')
           expect(flash[:alert]).to match /invalid signature/
         end
@@ -213,10 +220,25 @@ describe PasswordResetsController do
       let(:name) { 'jimmy' }
       let(:email) { 'jim@federation-captains.org' }
       let(:expires) { 1.day.from_now.to_i }
-      let(:signature) { Signature.new(name, email, expires, Settings.secret_key_base) }
+      let(:signature) { Signature.new(name, email, expires, Rails.application.secret_key_base) }
 
       Timecop.freeze(Time.utc(2015, 2, 19, 12, 12, 12)) do
         let!(:expires) { 1.day.from_now.to_i }
+
+        describe 'link signed with the old default key' do
+          let(:old) { Signature.new(name, email, expires, 'CHANGE ME') }
+
+          before do
+            allow(User).to receive(:find)
+            put :update, params: { password: 'haha', signature: old, expires: expires, username: name, email: email }
+          end
+
+          it 'refuses it without looking the user up' do
+            expect(response.status).to eql(403)
+            expect(flash[:alert]).to match(/invalid signature/)
+            expect(User).not_to have_received(:find)
+          end
+        end
 
         describe 'nebulous errors talking to the chef server' do
           describe 'chef server returns a 404' do

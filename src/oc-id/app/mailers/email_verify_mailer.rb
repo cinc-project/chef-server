@@ -21,7 +21,7 @@ class EmailVerifyMailer < ActionMailer::Base
       @user.username,
       @user.email,
       @expires,
-      Settings.secret_key_base,
+      Rails.application.secret_key_base,
       email
     )
     mail from: Settings.email_from_address,

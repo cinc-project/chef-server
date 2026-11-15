@@ -5,6 +5,8 @@ class Signature
   attr_reader :email, :expiration, :payload, :secret_token, :username
 
   def initialize(username, email, expiration, secret_token, payload=nil)
+    raise ArgumentError, "a signing secret is required" if secret_token.blank?
+
     @username = username
     @email = email
     @expiration = expiration
