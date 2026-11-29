@@ -28,11 +28,11 @@ override "redis-gem", version: "5.4.1"
 override "gecode", version: "6.3.0"
 
 # Embedded Chef Infra build — must match the chef gem in src/chef-server-ctl
-# (18.10.17); omnibus-software's :chef default floats to the latest cinc branch.
-# Cinc-server carries its own branch off stable/cinc-v18.10.17 so it can bump
+# (18.11.11); omnibus-software's :chef default floats to the latest cinc branch.
+# Cinc-server carries its own branch off stable/cinc-v18.11.11-2 so it can bump
 # vulnerable transitive gems (rack, json, faraday, addressable, concurrent-ruby)
 # in the lockfile without disturbing the upstream release branch.
-override :chef, version: "stable/cinc-v18.10.17-cinc-server"
+override :chef, version: "stable/cinc-v18.11.11-cinc-server"
 
 # FIPS-validated OpenSSL pin (omnibus-software defaults to 3.6.3, no FIPS).
 # fips_version names the FIPS-validated provider: 3.1.2 is the FIPS 140-3
