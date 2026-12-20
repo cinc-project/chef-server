@@ -14,7 +14,6 @@
 # the chef-server components remain local.
 
 # Platform runtimes — pinned to a specific major on purpose:
-override :erlang, version: "26.2.5.21"            # stay on OTP 26 (omnibus-software defaults to 29)
 override :ruby, version: "3.1.7", openssl_gem: '3.2.0'  # stay on Ruby 3.1.x (omnibus-software defaults to 3.4)
 # nokogiri 1.19+ requires Ruby >= 3.2; pin to the latest 1.18.x (ruby >= 3.1.0)
 # until the Ruby bump. omnibus-software defaults to 1.19.4.
