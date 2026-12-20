@@ -4,6 +4,10 @@ Cinc Server 15.x is built from Chef Infra Server. For changes that came from
 upstream, see the [Chef Infra Server Release Notes](https://docs.chef.io/release_notes/server/).
 This file lists what Cinc Server changes on top.
 
+## 15.10.134
+
+Based on Chef Infra Server 15.10.134. Cinc Server 15.x now builds on Erlang/OTP 29, up from OTP 26, and takes upstream 15.10.131 to 15.10.134.
+
 ## 15.10.127
 
 Based on Chef Infra Server 15.10.127. It carries Cinc fixes that Progress's
