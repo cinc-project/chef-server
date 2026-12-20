@@ -15,6 +15,9 @@
 
 # Platform runtimes — pinned to a specific major on purpose:
 override :ruby, version: "3.1.7", openssl_gem: '3.2.0'  # stay on Ruby 3.1.x (omnibus-software defaults to 3.4)
+# OTP 29.1.2 is what upstream 15.10.134's license scan installs; the
+# omnibus-software default (29.2) fails to link on openSUSE 15.
+override :erlang, version: "29.1.2"
 # nokogiri 1.19+ requires Ruby >= 3.2; pin to the latest 1.18.x (ruby >= 3.1.0)
 # until the Ruby bump. omnibus-software defaults to 1.19.4.
 override :nokogiri, version: "1.18.10"
