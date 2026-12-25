@@ -57,4 +57,4 @@ override "server-open-jre", version: "17.0.21.1+2"
 # perl_pg_driver (DBD::Pg) must build against the embedded PostgreSQL 13,
 # not omnibus-software's current-major postgresql definition:
 override :perl_pg_driver, postgresql_dependency: "postgresql13"
-override :curl, version: "8.23.0"
+override :curl, version: "8.24.0"
