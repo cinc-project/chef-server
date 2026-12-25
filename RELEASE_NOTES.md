@@ -4,6 +4,13 @@ Cinc Server 15.x is built from Chef Infra Server. For changes that came from
 upstream, see the [Chef Infra Server Release Notes](https://docs.chef.io/release_notes/server/).
 This file lists what Cinc Server changes on top.
 
+## 15.10.136
+
+Based on Chef Infra Server 15.10.136. It takes upstream 15.10.128 to
+15.10.136. Cinc Server 15.x now builds on Erlang/OTP 29, up from OTP 26. The
+embedded OpenJRE stays at 17.0.21.1, as in 15.10.127-2; if you are still on
+15.10.127-1, this upgrade also fixes CVE-2026-114938.
+
 ## 15.10.127
 
 Based on Chef Infra Server 15.10.127. It carries Cinc fixes that Progress's
