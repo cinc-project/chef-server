@@ -9,7 +9,9 @@ This file lists what Cinc Server changes on top.
 Based on Chef Infra Server 15.10.136. It takes upstream 15.10.128 to
 15.10.136. Cinc Server 15.x now builds on Erlang/OTP 29, up from OTP 26. The
 embedded OpenJRE stays at 17.0.21.1, as in 15.10.127-2; if you are still on
-15.10.127-1, this upgrade also fixes CVE-2026-114938.
+15.10.127-1, this upgrade also fixes CVE-2026-114938. The embedded curl is now
+8.24.0 (upstream 15.10.136 ships 8.23.0), which fixes 15 high-severity CVEs
+found in 8.23.0.
 
 ## 15.10.127
 
