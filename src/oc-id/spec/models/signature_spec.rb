@@ -49,6 +49,12 @@ describe Signature do
       expect(sign.valid_for?(signature)).to be true
     end
 
+    it 'compares them in constant time' do
+      expected = signature
+      expect(ActiveSupport::SecurityUtils).to receive(:secure_compare).with(expected, expected).and_call_original
+      expect(sign.valid_for?(expected)).to be true
+    end
+
     {
       username: 'spock',
       email: 'spock@example.com',
