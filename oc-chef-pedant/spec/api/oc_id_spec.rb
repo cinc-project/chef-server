@@ -201,16 +201,27 @@ describe "oc_id API", :oc_id do
   end
 
   context "GET /id/password-reset" do
-    # oc-id once signed reset links with SHA1 over these fields and the
-    # settings default "CHANGE ME"; a link signed that way must be refused.
-    it "refuses a link signed with the old default key" do
-      email = "#{username}-email@host.com"
-      expires = Time.now.to_i + 3600
-      old = OpenSSL::Digest::SHA1.hexdigest("--#{oc_id_user.name}--#{expires}--#{email}----CHANGE ME")
-      query = URI.encode_www_form(username: oc_id_user.name, email: email, expires: expires, signature: old)
+    let(:email) { "#{username}-email@host.com" }
+    let(:expires) { Time.now.to_i + 3600 }
+
+    def expect_refused(signature)
+      query = URI.encode_www_form(username: oc_id_user.name, email: email, expires: expires, signature: signature)
       response = get("#{platform.server}/id/password-reset?#{query}", oc_id_user, headers: { "Accept" => "text/html" })
       expect(response.code).to eq(302)
       expect(response.headers[:location]).to end_with("/id/password-reset/new")
+    end
+
+    # oc-id once signed reset links with SHA1 over these fields and the
+    # settings default "CHANGE ME"; a link signed that way must be refused.
+    it "refuses a link signed with the old default key" do
+      expect_refused(OpenSSL::Digest::SHA1.hexdigest("--#{oc_id_user.name}--#{expires}--#{email}----CHANGE ME"))
+    end
+
+    # A server that used the current format with that default would accept this.
+    it "refuses a current-format link signed with the old default key" do
+      key = OpenSSL::PKCS5.pbkdf2_hmac("CHANGE ME", "oc_id link signature", 1000, 32, OpenSSL::Digest.new("SHA256"))
+      fields = JSON.generate(["password_reset", oc_id_user.name, email, expires, nil])
+      expect_refused(OpenSSL::HMAC.hexdigest("SHA256", key, fields))
     end
   end
 
