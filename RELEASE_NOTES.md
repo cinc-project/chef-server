@@ -13,6 +13,19 @@ embedded OpenJRE stays at 17.0.21.1, as in 15.10.127-2; if you are still on
 8.24.0 (upstream 15.10.136 ships 8.23.0), which fixes 15 high-severity CVEs
 found in 8.23.0.
 
+### Fixes
+
+- The identity service (`oc-id`) now signs its password-reset and email-change
+  links with the server's own secret. They were signed with a fixed default,
+  `CHANGE ME`, on every install, so anyone who knew a user's username and
+  email could make a reset link that `oc-id` accepted and set that user's
+  password. Links are now an HMAC-SHA256 keyed from the server's secret, bound
+  to their purpose and compared in constant time. This is CVE-2026-160458.
+  Links sent before the upgrade stop working, and would have expired within a
+  day anyway; ask for a new one. No configuration change is needed for the
+  fix, but there are steps to take after upgrading: follow the advisory on
+  cinc.sh.
+
 ## 15.10.127
 
 Based on Chef Infra Server 15.10.127. It carries Cinc fixes that Progress's
